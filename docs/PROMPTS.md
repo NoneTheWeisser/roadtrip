@@ -33,3 +33,11 @@ Implemented two complementary signals: **nearRoad** from ORS route step timeline
 > "I'd like to get this up on github... I created a repo here https://github.com/NoneTheWeisser/roadtrip"
 
 Initialized git on `main`, added `origin` for [NoneTheWeisser/roadtrip](https://github.com/NoneTheWeisser/roadtrip), pushed initial commit. Tweaked [.gitignore](../.gitignore): stop ignoring `docs/` so USAGE/PROMPTS ship with the repo; ignore `.cursor/` locally.
+
+---
+
+**Stretch roadmap (Documentation)**
+
+> "lets put it in it's own stretch.md doc"
+
+Added [docs/STRETCH.md](./STRETCH.md): phased stretch goals (Tier A–D) for richer alerts and forecast fields on top of Open-Meteo, with pointers to `alerts.js` / `openMeteo.js` and a suggested implementation order.
