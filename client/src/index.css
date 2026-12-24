@@ -22,3 +22,131 @@ body {
     color: #e2e8f0;
   }
 }
+
+.trip-pin {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--pin-color, #64748b);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.35);
+  cursor: pointer;
+}
+
+.trip-pin-start,
+.trip-pin-end {
+  width: 18px;
+  height: 18px;
+}
+
+.trip-pin.is-hot {
+  transform: scale(1.45);
+  outline: 3px solid #4f46e5;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.trip-bubble .maplibregl-popup-content {
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 10px 12px 8px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  color: #0f172a;
+}
+
+.trip-bubble .maplibregl-popup-close-button {
+  font-size: 16px;
+  padding: 2px 8px;
+  color: #64748b;
+}
+
+.trip-bubble.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.trip-bubble.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.trip-bubble.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: rgb(255 255 255 / 0.82);
+}
+
+.trip-bubble.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.trip-bubble.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.trip-bubble.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: rgb(255 255 255 / 0.82);
+}
+
+.trip-bubble.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: rgb(255 255 255 / 0.82);
+}
+
+.trip-bubble.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: rgb(255 255 255 / 0.82);
+}
+
+.trip-bubble-body {
+  min-width: 160px;
+}
+
+.trip-bubble-miles {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.trip-bubble-place,
+.trip-bubble-eta,
+.trip-bubble-weather,
+.trip-bubble-ok {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #334155;
+}
+
+.trip-bubble-alerts {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-bubble-alerts li {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #b45309;
+}
+
+@media (prefers-color-scheme: dark) {
+  .trip-bubble .maplibregl-popup-content {
+    background: rgb(15 23 42 / 0.82);
+    color: #e2e8f0;
+  }
+
+  .trip-bubble.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  .trip-bubble.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .trip-bubble.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+    border-top-color: rgb(15 23 42 / 0.82);
+  }
+
+  .trip-bubble.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  .trip-bubble.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .trip-bubble.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+    border-bottom-color: rgb(15 23 42 / 0.82);
+  }
+
+  .trip-bubble.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: rgb(15 23 42 / 0.82);
+  }
+
+  .trip-bubble.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: rgb(15 23 42 / 0.82);
+  }
+
+  .trip-bubble-place,
+  .trip-bubble-eta,
+  .trip-bubble-weather,
+  .trip-bubble-ok {
+    color: #cbd5e1;
+  }
+
+  .trip-bubble-alerts li {
+    color: #fbbf24;
+  }
+}

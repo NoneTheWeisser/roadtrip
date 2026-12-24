@@ -9,12 +9,13 @@ This document explains how to run and use the app in the browser, and how to wor
 ### What you need
 
 - The app running locally (see [Development setup](#development-setup) below) or deployed somewhere you control.
-- An **OpenRouteService** API key configured on the server (routing and geocoding). Weather uses **Open-Meteo’s public API** (no key).
+- An **OpenRouteService / HeiGIT** API key configured on the server (routing and geocoding). Weather uses **Open-Meteo’s public API** (no key). Routing uses `api.heigit.org/openrouteservice`; place search uses HeiGIT **Photon** (`api.heigit.org/photon/v1`). The retired host `api.openrouteservice.org` is documented in [API_MIGRATION.md](./API_MIGRATION.md).
 
 ### Free tier and use
 
 - **OpenRouteService** has daily and per-minute limits on free plans; repeated trips and autocomplete-style searches can add up—this project uses short in-memory caching to reduce repeat calls.
 - **Open-Meteo’s** free API is intended for **non‑commercial** use. Follow their [terms](https://open-meteo.com/en/terms) and keep **[attribution](https://open-meteo.com/en/license)** visible where you show forecasts (the UI lists attribution on the results page).
+- **OpenFreeMap** public tiles need no API key. Keep the map attribution visible (OpenFreeMap, OpenMapTiles, OpenStreetMap). Do not point the app at `tile.openstreetmap.org`; those volunteer servers are not a tile CDN.
 
 ### Typical flow
 
@@ -24,14 +25,15 @@ This document explains how to run and use the app in the browser, and how to wor
 4. Choose **planned departure** with the date and time picker (your **device’s local timezone**). The client sends that instant to the server as ISO 8601 so each route checkpoint gets the right forecast hour.
 5. Set **sample every (minutes)** to control how often checkpoints are placed along the drive (for example 45 minutes). The server uses **drive time**, not distance, between checkpoints (see [`server/src/sampler.js`](../server/src/sampler.js)).
 6. Click **Plan trip & weather**. Wait for the route and forecast checkpoints to load.
-7. Read the **Route** summary (including the departure time you chose), then **Along the way**: each row is a checkpoint time, **human location context** (see below), and any **alerts** when simple thresholds are exceeded (precipitation probability, wind gusts, snow/ice–style weather codes).
+7. Read the **Route** summary (including the departure time you chose), then the **Map**: OpenFreeMap Liberty with start, checkpoint, and destination pins, plus a weather-colored route. Switch the map layer among Alerts, Precip chance, Gusts, and Snow / ice. Hover a checkpoint in **Along the way** to highlight its pin. Click a pin to open a small bubble with miles from start, place, ETA, and weather. Use **Recenter** on the map to fit the whole trip again after panning or zooming away.
+8. Read **Along the way**: each row is a checkpoint time, **human location context** (see below), and any **alerts** when simple thresholds are exceeded (precipitation probability, wind gusts in **mph**, snow/ice–style weather codes). Click a row to scroll back to the map, center that checkpoint, and open its weather bubble.
 
 ### Behaviour details
 
 - **Checkpoint location text:** Each sample includes **miles from the start** of the route, a **road or instruction line** from OpenRouteService turn-by-turn data (no extra API call), and a **short place label** (city/state-style) from ORS **reverse geocoding** at the sample point (counts toward your ORS quota; results are cached by rounded coordinates). Raw latitude/longitude stay in small monospace type for debugging or maps. Distances like “~5 mi to Fergus Falls” are **not** computed—you get the name of the area ORS associates with that point, not distance to a city boundary.
 - **Departure time:** The UI sets a default of “now” and lets you change it. The API still accepts optional `departureTime` (ISO 8601); if omitted (e.g. direct API calls), the server uses **now**.
 - **Errors:** If the server returns an error (missing API key, bad address, upstream failure), the message appears under the form.
-- **Maps:** Interactive map rendering (MapLibre) may be added in a later iteration; routing and weather still work without a map.
+- **Maps:** After a trip loads, MapLibre draws the route on OpenFreeMap Liberty. Start and destination pins stay indigo and teal; checkpoint pins and the line between them follow the selected weather layer. Default **Alerts** colors a pin amber when that sample has any current threshold alert. Segment color uses the worse of the two endpoint checkpoints. Click a pin to open a rounded weather bubble; click the map or the close control to dismiss it. Clicking an **Along the way** row scrolls to the map, centers that pin, and opens the same bubble. **Recenter** fits the camera back to the full route. If tiles fail, the checkpoint list still works.
 
 ---
 
@@ -82,7 +84,7 @@ If you run the client alone, ensure the server is already running so proxied req
 npm test
 ```
 
-Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds). External APIs are not called in these tests.
+Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping) and `client` (map color thresholds, polyline slicing). External APIs are not called in these tests.
 
 ### Production build (client only)
 
@@ -126,9 +128,12 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 | Path | Role |
 |------|------|
 | [`client/`](../client/) | Vite + React + TypeScript + Tailwind + Zustand UI |
+| [`client/src/TripMap.tsx`](../client/src/TripMap.tsx) | MapLibre map, OpenFreeMap Liberty, pins, weather-colored segments |
+| [`client/src/sampleMapColor.ts`](../client/src/sampleMapColor.ts) | Pin/segment colors using the same alert bars as the server |
 | [`server/src/index.js`](../server/src/index.js) | Express app, routes, CORS, env |
 | [`server/src/buildTrip.js`](../server/src/buildTrip.js) | Orchestrates geocode → directions → sampling → Open-Meteo |
-| [`server/src/openRouteService.js`](../server/src/openRouteService.js) | ORS geocode + driving GeoJSON |
+| [`server/src/openRouteService.js`](../server/src/openRouteService.js) | HeiGIT Photon geocode + ORS driving GeoJSON |
+| [`docs/API_MIGRATION.md`](./API_MIGRATION.md) | Legacy ORS URLs, the 410 failure, and the current HeiGIT/Photon endpoints |
 | [`server/src/openMeteo.js`](../server/src/openMeteo.js) | Open-Meteo hourly fetch + mapping |
 | [`server/src/sampler.js`](../server/src/sampler.js) | Time-based samples along polyline |
 | [`server/src/alerts.js`](../server/src/alerts.js) | Threshold rules for UI alerts |
@@ -141,6 +146,6 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 
 - **`503` missing ORS_API_KEY:** Create `.env` at the **repo root** (same level as `package.json`). The server loads `../../.env` relative to `server/src`, which resolves to that root file.
 - **CORS errors in the browser:** If you deploy with a strict `CORS_ORIGINS`, include the exact origin of your frontend (scheme + host + port).
-- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough.
+- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough. HTTP **410** from `api.openrouteservice.org` means the retired host is still in use; this app calls `api.heigit.org`. See [API_MIGRATION.md](./API_MIGRATION.md).
 
 When you change behaviour that affects routing, sampling, or forecasts, append a chronological entry to `docs/PROMPTS.md` per the project rule (Title, Quote, Summary).

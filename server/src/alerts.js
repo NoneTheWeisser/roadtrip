@@ -7,8 +7,8 @@
 export const defaultAlertThresholds = {
   /** 0–100; alert if probability >= this */
   precipProbability: 45,
-  /** m/s; alert if gusts >= this */
-  windGustsMs: 14,
+  /** mph; alert if gusts >= this (~14 m/s, the previous SI threshold) */
+  windGustsMph: 31,
   /** WMO codes: snow / ice rough band (conservative MVP) */
   snowWeatherCodeMin: 71,
 }
@@ -31,12 +31,12 @@ export function alertsForSample(weather, thresholds = {}) {
     })
   }
 
-  const gust = weather.windGustsMs
-  if (gust != null && gust >= t.windGustsMs) {
+  const gust = weather.windGustsMph
+  if (gust != null && gust >= t.windGustsMph) {
     out.push({
       level: 'warning',
       code: 'wind',
-      message: `Wind gusts around ${gust.toFixed(0)} m/s.`,
+      message: `Wind gusts around ${gust.toFixed(0)} mph.`,
     })
   }
 

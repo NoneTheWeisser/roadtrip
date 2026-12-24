@@ -33,3 +33,75 @@ Implemented two complementary signals: **nearRoad** from ORS route step timeline
 > "I'd like to get this up on github... I created a repo here https://github.com/NoneTheWeisser/roadtrip"
 
 Initialized git on `main`, added `origin` for [NoneTheWeisser/roadtrip](https://github.com/NoneTheWeisser/roadtrip), pushed initial commit. Tweaked [.gitignore](../.gitignore): stop ignoring `docs/` so USAGE/PROMPTS ship with the repo; ignore `.cursor/` locally.
+
+---
+
+**Stretch roadmap (Documentation)**
+
+> "lets put it in it's own stretch.md doc"
+
+Added [docs/STRETCH.md](./STRETCH.md): phased stretch goals (Tier A–D) for richer alerts and forecast fields on top of Open-Meteo, with pointers to `alerts.js` / `openMeteo.js` and a suggested implementation order.
+
+---
+
+**HeiGIT API migration (Routing / Geocoding)**
+
+> "oh so should we update the code so we dont use the legacy api?"
+
+Moved routing and geocoding off retired hosts. Directions now call `https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson` (legacy `api.openrouteservice.org` returns HTTP 410). Geocoding uses HeiGIT **Photon** (`/photon/v1/api` and `/photon/v1/reverse`) because Pelias is deprecated (offline 2027-03-31). Photon properties are mapped to comma-separated labels so existing `simplifyPlaceLabel` still yields city/state. Same `ORS_API_KEY`. Mocked URL/mapping tests in `openRouteService.test.js`. Updated [docs/USAGE.md](./USAGE.md).
+
+---
+
+**HeiGIT migration notes (Documentation)**
+
+> "okay, make sure we are documenting what we had and what we are trying"
+
+Added [docs/API_MIGRATION.md](./API_MIGRATION.md): legacy `api.openrouteservice.org` endpoints and Pelias params, the Minneapolis–Duluth **410** failure, why Pelias-on-HeiGIT was not the target, current Photon + HeiGIT directions URLs, label-mapping decision, and the live trip check. Linked from [docs/USAGE.md](./USAGE.md). Noted the separate Open-Meteo km/h vs m/s alert mismatch as out of scope.
+
+---
+
+**Wind gusts in mph (Weather / UI)**
+
+> "yes please, any other measurement is basically useless for me as a casual"
+
+Open-Meteo requests now set `wind_speed_unit=mph`. Mapped fields are `windSpeedMph` / `windGustsMph`. Gust alerts fire at **31 mph** (same strength as the old 14 m/s bar) and the message reads “Wind gusts around N mph.” Updated alert/Open-Meteo tests, [docs/USAGE.md](./USAGE.md), and [docs/STRETCH.md](./STRETCH.md).
+
+---
+
+**OpenFreeMap trip map (UI / Weather)**
+
+> "lets start building"
+
+After **Plan trip**, the UI shows the route summary, then a MapLibre map on **OpenFreeMap Liberty**, then **Along the way**. Start and destination pins are distinct; checkpoint pins sit on the route. Hovering a list row highlights the matching pin. Pins and segments color by Alerts (default), precip chance, gusts mph, or snow/ice code, using the same bars as [`server/src/alerts.js`](../server/src/alerts.js) (45%, 31 mph, WMO ≥ 71). Segment color is the worse of the two endpoints. Added client tests for color thresholds and polyline slicing. Attribution includes OpenFreeMap / OpenMapTiles / OSM.
+
+---
+
+**Checkpoint weather bubble (UI)**
+
+> "I think I would want it on click"
+
+Clicking a map pin opens a slightly transparent rounded MapLibre popup with miles from start, place, ETA, precip chance, gusts, and any alerts. Clicking the same pin, the map, or the close control dismisses it. Hover still highlights the pin without opening the bubble.
+
+---
+
+**List click returns to the map (UI)**
+
+> "now if we click on along the way marker in the list can it navigate us back to the map?"
+
+Clicking an **Along the way** checkpoint scrolls the map into view, eases the camera to that pin, and opens the weather bubble. Hover still only highlights.
+
+---
+
+**Map recenter control (UI)**
+
+> "on the map, is it possible to add like a recenter button or something that will refocus us on our trip. in my testing it's easy to get away from my area"
+
+Added a **Recenter** button on the map that fits the camera back to the full route bounds (same padding and max zoom as the initial trip view).
+
+---
+
+**Nearest major town stretch (Documentation)**
+
+> "stretch idea: right now we are showing mile markers, which is helpful, but I wonder if we could also lis like the nearest major town. like for example in we were on i94 in minnesota and near mile marker 90 we'd havee something like (ten miles from Alexandria, MN)"
+
+Captured in [docs/STRETCH.md](./STRETCH.md) Tier C: Photon reverse with `osm_tag=place:city` and `place:town`, skip villages, haversine miles to the town center, extra cached HeiGIT call per checkpoint. Live I-94 probe west of Alexandria returned Alexandria at 8.5 mi. Left unimplemented pending a later increment.

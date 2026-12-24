@@ -142,7 +142,7 @@ export async function buildTrip(
       'Route © OpenRouteService contributors',
       'Place labels near checkpoints © OpenRouteService (reverse geocode)',
       'Weather data © Open-Meteo (CC BY 4.0)',
-      'Maps: configure attribution for your tile provider when MapLibre is added',
+      'Map tiles: OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
     ],
   }
 
