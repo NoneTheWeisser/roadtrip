@@ -137,3 +137,11 @@ Added a **Use my location** outline button beside the Start field. The browser G
 > "I only want to restore the favicon part of that. the rest I need to think about more"
 
 Copied [`client/public/roadtrip.svg`](../client/public/roadtrip.svg) from `newbrand` onto `main`. [`client/index.html`](../client/index.html) already pointed the tab icon at `/roadtrip.svg`; the file had stayed on `newbrand` after checkout. Left the rest of the `newbrand` rename and styling unchanged.
+
+---
+
+**City, state geocode snap (Geocoding / Routing)**
+
+> "there seems to be a bug that crashes and gives a 404 error when you do a , state. for example sometimes when I put big sky, MT it doesnt work"
+
+Photon ranked the Big Sky **locality** centroid first for `"big sky, MT"`. That point sits more than ORS’s default **350 m** from a road, so directions returned **HTTP 404** (`Could not find routable point`). `"big sky"` without the state ranked the town first and worked. [`geocodeSearch`](../server/src/openRouteService.js) now expands a trailing `MT`/`AB`-style abbreviation, fetches 8 Photon candidates, and prefers a same-name city/town in that region. Directions snap within **5 km**. Mocked tests cover town-over-locality, town-over-county, and street-address queries. Live check: **big sky, MT → Bozeman, MT**.
