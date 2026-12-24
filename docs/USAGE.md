@@ -21,7 +21,7 @@ This document explains how to run and use the app in the browser, and how to wor
 
 1. Start the development servers (`npm run dev` from the repository root) so the **API** is on port **3001** and the **web UI** is on **5173** (Vite default).
 2. Open the URL Vite prints (usually `http://localhost:5173`).
-3. Enter a **start** and **destination** as plain text (city, address, or place name—same ideas as other map apps).
+3. Enter a **start** and **destination** as plain text (city, address, or place name—same ideas as other map apps). Next to **Start**, **Use my location** asks the browser for permission, reverse-geocodes your coordinates, and fills the field with a city/state label you can still edit.
 4. Choose **planned departure** with the date and time picker (your **device’s local timezone**). The client sends that instant to the server as ISO 8601 so each route checkpoint gets the right forecast hour.
 5. Set **sample every (minutes)** to control how often checkpoints are placed along the drive (for example 45 minutes). The server uses **drive time**, not distance, between checkpoints (see [`server/src/sampler.js`](../server/src/sampler.js)).
 6. Click **Plan trip & weather**. Wait for the route and forecast checkpoints to load.
@@ -32,7 +32,8 @@ This document explains how to run and use the app in the browser, and how to wor
 
 - **Checkpoint location text:** Each sample includes **miles from the start** of the route, a **road or instruction line** from OpenRouteService turn-by-turn data (no extra API call), and a **short place label** (city/state-style) from ORS **reverse geocoding** at the sample point (counts toward your ORS quota; results are cached by rounded coordinates). Raw latitude/longitude stay in small monospace type for debugging or maps. Distances like “~5 mi to Fergus Falls” are **not** computed—you get the name of the area ORS associates with that point, not distance to a city boundary.
 - **Departure time:** The UI sets a default of “now” and lets you change it. The API still accepts optional `departureTime` (ISO 8601); if omitted (e.g. direct API calls), the server uses **now**.
-- **Errors:** If the server returns an error (missing API key, bad address, upstream failure), the message appears under the form.
+- **Current location:** **Use my location** uses the browser Geolocation API (HTTPS or `localhost` only). The client sends latitude/longitude to `POST /reverse-geocode`; the server reverse-geocodes with HeiGIT Photon and returns a short label such as `Minneapolis, Minnesota`. Results are cached by rounded coordinates. If permission is denied or the lookup fails, Start stays a normal text field.
+- **Errors:** If the server returns an error (missing API key, bad address, upstream failure), the message appears under the form. Location errors appear under the Start field.
 - **Maps:** After a trip loads, MapLibre draws the route on OpenFreeMap Liberty. Start and destination pins stay indigo and teal; checkpoint pins and the line between them follow the selected weather layer. Default **Alerts** colors a pin amber when that sample has any current threshold alert. Segment color uses the worse of the two endpoint checkpoints. Click a pin to open a rounded weather bubble; click the map or the close control to dismiss it. Clicking an **Along the way** row scrolls to the map, centers that pin, and opens the same bubble. **Recenter** fits the camera back to the full route. If tiles fail, the checkpoint list still works.
 
 ---
@@ -66,8 +67,8 @@ Edit `.env` and set `ORS_API_KEY`. Optional: `PORT` (default `3001`), `CORS_ORIG
 npm run dev
 ```
 
-- **Server:** `http://localhost:3001` — `GET /health`, `POST /trip`
-- **Client:** Vite dev server (typically `http://localhost:5173`) proxies `/trip` and `/health` to the API (see [`client/vite.config.ts`](../client/vite.config.ts)).
+- **Server:** `http://localhost:3001` — `GET /health`, `POST /trip`, `POST /reverse-geocode`
+- **Client:** Vite dev server (typically `http://localhost:5173`) proxies `/trip`, `/health`, and `/reverse-geocode` to the API (see [`client/vite.config.ts`](../client/vite.config.ts)).
 
 ### Run API or UI alone
 
@@ -84,7 +85,7 @@ If you run the client alone, ensure the server is already running so proxied req
 npm test
 ```
 
-Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping) and `client` (map color thresholds, polyline slicing). External APIs are not called in these tests.
+Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping, current-location reverse lookup) and `client` (map color thresholds, polyline slicing, location error copy and reverse-geocode fetch). External APIs are not called in these tests.
 
 ### Production build and Fly.io
 
@@ -94,7 +95,7 @@ The root `build` script builds the **client** static assets into `client/dist`:
 npm run build
 ```
 
-In production (`NODE_ENV=production`), Express serves `client/dist` and still handles `GET /health` and `POST /trip` on the same origin. Root `npm start` runs `node server/src/index.js`. Fly sets `PORT=8080` and `NODE_ENV=production`; set `ORS_API_KEY` with `fly secrets`, not in the image. Full steps: [DEPLOY.md](./DEPLOY.md).
+In production (`NODE_ENV=production`), Express serves `client/dist` and still handles `GET /health`, `POST /trip`, and `POST /reverse-geocode` on the same origin. Root `npm start` runs `node server/src/index.js`. Fly sets `PORT=8080` and `NODE_ENV=production`; set `ORS_API_KEY` with `fly secrets`, not in the image. Full steps: [DEPLOY.md](./DEPLOY.md).
 
 Local production check:
 
@@ -110,6 +111,16 @@ NODE_ENV=production PORT=8080 npm start
 ### `GET /health`
 
 Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the process and configuration.
+
+### `POST /reverse-geocode`
+
+**Headers:** `Content-Type: application/json`
+
+**Body:** `{ "lat": number, "lon": number }` — device coordinates from the browser.
+
+**Success (200):** `{ "label": "Minneapolis, Minnesota" }` — short place name for the Start field.
+
+**Errors:** `400` invalid coordinates, `503` missing `ORS_API_KEY`, `502` upstream failure with `{ "error": "message" }`. Cached by rounded lat/lon.
 
 ### `POST /trip`
 
@@ -138,6 +149,8 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 | [`client/src/TripMap.tsx`](../client/src/TripMap.tsx) | MapLibre map, OpenFreeMap Liberty, pins, weather-colored segments |
 | [`client/src/sampleMapColor.ts`](../client/src/sampleMapColor.ts) | Pin/segment colors using the same alert bars as the server |
 | [`server/src/index.js`](../server/src/index.js) | Express app, routes, CORS, env; in production also serves `client/dist` |
+| [`server/src/reverseLookup.js`](../server/src/reverseLookup.js) | Cached Photon reverse geocode for **Use my location** |
+| [`client/src/currentLocation.ts`](../client/src/currentLocation.ts) | Browser geolocation + `/reverse-geocode` client |
 | [`Dockerfile`](../Dockerfile) / [`fly.toml`](../fly.toml) | Fly.io image and one 256MB machine (see [DEPLOY.md](./DEPLOY.md)) |
 | [`server/src/buildTrip.js`](../server/src/buildTrip.js) | Orchestrates geocode → directions → sampling → Open-Meteo |
 | [`server/src/openRouteService.js`](../server/src/openRouteService.js) | HeiGIT Photon geocode + ORS driving GeoJSON |

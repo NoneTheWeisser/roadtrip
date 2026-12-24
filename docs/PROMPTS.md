@@ -121,3 +121,11 @@ Made the app Fly-ready while keeping the usual `fly.toml` + `Dockerfile` + `fly 
 > "okay, please help"
 
 `fly launch` for `nonetheweisser-roadtrip` failed at `npm run build` because Vite 8 / Rolldown could not find `@rolldown/binding-linux-x64-gnu`. The lockfile was generated on macOS and only recorded Darwin native optional packages (Rolldown, lightningcss, Tailwind oxide). The Dockerfile now explicitly installs the matching linux/amd64 binaries after `npm ci` and before the client build.
+
+---
+
+**Use my location for Start (UI / Geocoding)**
+
+> "lets do it"
+
+Added a **Use my location** outline button beside the Start field. The browser Geolocation API reads coordinates; the client posts them to `POST /reverse-geocode`, which reverse-geocodes with HeiGIT Photon, simplifies to a city/state label, and caches by rounded lat/lon. Start stays editable. Permission, timeout, and lookup errors show under Start. Tests cover coordinate validation, cache hits, and client error copy; [docs/USAGE.md](./USAGE.md) documents the new endpoint.

@@ -7,6 +7,7 @@ import express from 'express'
 
 import { buildTrip } from './buildTrip.js'
 import { createTtlCache } from './cache.js'
+import { lookupCurrentPlace, parseLatLon } from './reverseLookup.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootEnv = path.join(__dirname, '../../.env')
@@ -45,6 +46,34 @@ app.use(express.json({ limit: '32kb' }))
 
 app.get('/health', (_req, res) => {
   res.json({ ok: true, hasOrsKey: Boolean(ORS_API_KEY) })
+})
+
+app.post('/reverse-geocode', async (req, res) => {
+  if (!ORS_API_KEY) {
+    return res.status(503).json({
+      error:
+        'Server missing ORS_API_KEY. Add roadtrip/.env (repo root, next to root package.json) or server/.env with ORS_API_KEY=… — see .env.example',
+    })
+  }
+
+  const parsed = parseLatLon(req.body || {})
+  if ('error' in parsed) {
+    return res.status(400).json({ error: parsed.error })
+  }
+
+  try {
+    const place = await lookupCurrentPlace({
+      apiKey: ORS_API_KEY,
+      lat: parsed.lat,
+      lon: parsed.lon,
+      cache: geocodeCache,
+    })
+    return res.json(place)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(err)
+    return res.status(502).json({ error: message })
+  }
 })
 
 app.post('/trip', async (req, res) => {
@@ -103,7 +132,11 @@ if (process.env.NODE_ENV === 'production') {
   const clientDist = path.join(__dirname, '../../client/dist')
   app.use(express.static(clientDist))
   app.get('*', (req, res, next) => {
-    if (req.path === '/health' || req.path === '/trip') {
+    if (
+      req.path === '/health' ||
+      req.path === '/trip' ||
+      req.path === '/reverse-geocode'
+    ) {
       return next()
     }
     res.sendFile(path.join(clientDist, 'index.html'), (err) => {

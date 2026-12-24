@@ -22,6 +22,7 @@ export default defineConfig({
     proxy: {
       '/trip': { target: 'http://localhost:3001', changeOrigin: true },
       '/health': { target: 'http://localhost:3001', changeOrigin: true },
+      '/reverse-geocode': { target: 'http://localhost:3001', changeOrigin: true },
     },
   },
 })

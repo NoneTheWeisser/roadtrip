@@ -1,5 +1,9 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 
+import {
+  readCurrentPosition,
+  reverseGeocodeLabel,
+} from './currentLocation'
 import { formatEta, milesAlong } from './formatTrip'
 import { TripMap } from './TripMap'
 import { useTripStore } from './tripStore'
@@ -14,6 +18,8 @@ function App() {
   const { trip, loading, error, fetchTrip } = useTripStore()
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState<string | null>(null)
   const [departureLocal, setDepartureLocal] = useState(() =>
     toDatetimeLocalValue(new Date())
   )
@@ -34,6 +40,21 @@ function App() {
       block: 'center',
     })
   }, [])
+
+  async function useMyLocation() {
+    setLocating(true)
+    setLocationError(null)
+    try {
+      const { lat, lon } = await readCurrentPosition()
+      const label = await reverseGeocodeLabel(lat, lon)
+      setOrigin(label)
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e)
+      setLocationError(message)
+    } finally {
+      setLocating(false)
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -70,16 +91,35 @@ function App() {
         onSubmit={onSubmit}
         className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60"
       >
-        <label className="flex flex-col gap-1 text-left text-sm font-medium text-slate-800 dark:text-slate-200">
-          Start
-          <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-inner dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
-            value={origin}
-            onChange={(e) => setOrigin(e.target.value)}
-            placeholder="City or address"
-            required
-          />
-        </label>
+        <div className="flex flex-col gap-1 text-left text-sm font-medium text-slate-800 dark:text-slate-200">
+          <label htmlFor="trip-origin">Start</label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="trip-origin"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-inner dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
+              value={origin}
+              onChange={(e) => {
+                setOrigin(e.target.value)
+                setLocationError(null)
+              }}
+              placeholder="City or address"
+              required
+            />
+            <button
+              type="button"
+              onClick={useMyLocation}
+              disabled={locating || loading}
+              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-950 dark:text-indigo-300 dark:hover:bg-slate-900"
+            >
+              {locating ? 'Finding location…' : 'Use my location'}
+            </button>
+          </div>
+          {locationError ? (
+            <p className="text-sm font-normal text-red-600 dark:text-red-400">
+              {locationError}
+            </p>
+          ) : null}
+        </div>
         <label className="flex flex-col gap-1 text-left text-sm font-medium text-slate-800 dark:text-slate-200">
           Destination
           <input
