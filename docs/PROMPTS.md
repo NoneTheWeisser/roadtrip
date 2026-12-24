@@ -65,3 +65,27 @@ Added [docs/API_MIGRATION.md](./API_MIGRATION.md): legacy `api.openrouteservice.
 > "yes please, any other measurement is basically useless for me as a casual"
 
 Open-Meteo requests now set `wind_speed_unit=mph`. Mapped fields are `windSpeedMph` / `windGustsMph`. Gust alerts fire at **31 mph** (same strength as the old 14 m/s bar) and the message reads “Wind gusts around N mph.” Updated alert/Open-Meteo tests, [docs/USAGE.md](./USAGE.md), and [docs/STRETCH.md](./STRETCH.md).
+
+---
+
+**OpenFreeMap trip map (UI / Weather)**
+
+> "lets start building"
+
+After **Plan trip**, the UI shows the route summary, then a MapLibre map on **OpenFreeMap Liberty**, then **Along the way**. Start and destination pins are distinct; checkpoint pins sit on the route. Hovering a list row highlights the matching pin. Pins and segments color by Alerts (default), precip chance, gusts mph, or snow/ice code, using the same bars as [`server/src/alerts.js`](../server/src/alerts.js) (45%, 31 mph, WMO ≥ 71). Segment color is the worse of the two endpoints. Added client tests for color thresholds and polyline slicing. Attribution includes OpenFreeMap / OpenMapTiles / OSM.
+
+---
+
+**Checkpoint weather bubble (UI)**
+
+> "I think I would want it on click"
+
+Clicking a map pin opens a slightly transparent rounded MapLibre popup with miles from start, place, ETA, precip chance, gusts, and any alerts. Clicking the same pin, the map, or the close control dismisses it. Hover still highlights the pin without opening the bubble.
+
+---
+
+**List click returns to the map (UI)**
+
+> "now if we click on along the way marker in the list can it navigate us back to the map?"
+
+Clicking an **Along the way** checkpoint scrolls the map into view, eases the camera to that pin, and opens the weather bubble. Hover still only highlights.

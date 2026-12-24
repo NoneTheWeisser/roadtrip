@@ -1,5 +1,27 @@
 import { create } from 'zustand'
 
+export type SampleWeather = {
+  time?: string
+  precipitationProbability: number | null
+  precipitationMm?: number | null
+  rainMm?: number | null
+  snowfallCm?: number | null
+  weatherCode: number | null
+  windSpeedMph?: number | null
+  windGustsMph: number | null
+}
+
+export type TripSample = {
+  offsetSeconds: number
+  etaISO: string
+  position: { lon: number; lat: number }
+  metersAlongRoute: number
+  nearRoad: string | null
+  nearPlace: string | null
+  weather: SampleWeather
+  alerts: Array<{ level: string; code: string; message: string }>
+}
+
 export type TripResponse = {
   meta: {
     generatedAt: string
@@ -14,16 +36,7 @@ export type TripResponse = {
     origin: { label: string; lat: number; lon: number }
     destination: { label: string; lat: number; lon: number }
   }
-  samples: Array<{
-    offsetSeconds: number
-    etaISO: string
-    position: { lon: number; lat: number }
-    metersAlongRoute: number
-    nearRoad: string | null
-    nearPlace: string | null
-    weather: Record<string, unknown>
-    alerts: Array<{ level: string; code: string; message: string }>
-  }>
+  samples: TripSample[]
 }
 
 type State = {

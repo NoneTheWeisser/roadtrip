@@ -37,6 +37,15 @@ Larger hourly payloads are usually acceptable if checkpoint fetches stay **cache
 - **Time context in copy** — Clarify that the alert applies to the **forecast hour nearest the checkpoint ETA** (and optionally how many minutes off that slot is).
 - **Along-route summary** — Highlight worst segment or max rain/snow between checkpoints using existing per-sample data only.
 
+### Map leftovers (after the first OpenFreeMap build)
+
+The trip map already colors pins and route segments from current sample alerts, precip chance, gusts, and snow/ice codes. Later map work can stay optional:
+
+- **Positron toggle** — quieter basemap if Liberty’s road colors compete with the weather line.
+- **Intensity layers** — color by `rainMm` / `snowfallCm` once Tier A intensity alerts exist.
+- **Visibility / temperature** — after those fields land in Tier B.
+- **Radar / official warnings** — Tier D; different cadence and geometry than checkpoint samples.
+
 ---
 
 ## Tier D — Larger integrations (later phase)

@@ -1,34 +1,13 @@
-import { FormEvent, useState } from 'react'
+import { useCallback, useRef, useState, type FormEvent } from 'react'
 
+import { formatEta, milesAlong } from './formatTrip'
+import { TripMap } from './TripMap'
 import { useTripStore } from './tripStore'
 
 /** Value for `<input type="datetime-local" />` in the user's local timezone. */
 function toDatetimeLocalValue(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
-function milesAlong(meters: number) {
-  const mi = meters / 1609.344
-  if (mi >= 100) {
-    return `${Math.round(mi)} mi`
-  }
-  if (mi >= 10) {
-    return `${mi.toFixed(0)} mi`
-  }
-  return `${mi.toFixed(1)} mi`
-}
-
-function formatEta(iso: string) {
-  try {
-    return new Date(iso).toLocaleString(undefined, {
-      weekday: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    })
-  } catch {
-    return iso
-  }
 }
 
 function App() {
@@ -39,6 +18,22 @@ function App() {
     toDatetimeLocalValue(new Date())
   )
   const [interval, setInterval] = useState(45)
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const mapSectionRef = useRef<HTMLDivElement | null>(null)
+  const onHoverSample = useCallback((index: number | null) => {
+    setHoveredIndex(index)
+  }, [])
+  const onSelectSample = useCallback((index: number | null) => {
+    setSelectedIndex(index)
+  }, [])
+  const focusCheckpointOnMap = useCallback((index: number) => {
+    setSelectedIndex(index)
+    mapSectionRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    })
+  }, [])
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -47,6 +42,8 @@ function App() {
       return
     }
     const departureTime = departure.toISOString()
+    setHoveredIndex(null)
+    setSelectedIndex(null)
     await fetchTrip({
       origin,
       destination,
@@ -64,8 +61,8 @@ function App() {
           Road trip weather
         </h1>
         <p className="mt-1 text-slate-600 dark:text-slate-400">
-          Route via OpenRouteService, forecasts via Open-Meteo (non-commercial
-          use). MapLibre UI next.
+          Route via OpenRouteService, forecasts via Open-Meteo, map tiles via
+          OpenFreeMap (non-commercial use).
         </p>
       </header>
 
@@ -156,15 +153,41 @@ function App() {
             </p>
           </div>
 
+          <div ref={mapSectionRef}>
+            <TripMap
+              trip={trip}
+              hoveredIndex={hoveredIndex}
+              selectedIndex={selectedIndex}
+              onHoverSample={onHoverSample}
+              onSelectSample={onSelectSample}
+            />
+          </div>
+
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Along the way
             </h2>
             <ul className="mt-3 space-y-3">
-              {trip.samples.map((s) => (
+              {trip.samples.map((s, index) => (
                 <li
                   key={s.etaISO + s.offsetSeconds}
-                  className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/50"
+                  onMouseEnter={() => onHoverSample(index)}
+                  onMouseLeave={() => onHoverSample(null)}
+                  onClick={() => focusCheckpointOnMap(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      focusCheckpointOnMap(index)
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Show ${s.nearPlace ?? 'checkpoint'} on the map`}
+                  className={`cursor-pointer rounded-lg border p-3 ${
+                    hoveredIndex === index || selectedIndex === index
+                      ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-500 dark:bg-indigo-950/40'
+                      : 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50'
+                  }`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-sm font-medium text-slate-900 dark:text-white">
