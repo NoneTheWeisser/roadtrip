@@ -8,7 +8,7 @@ This document explains how to run and use the app in the browser, and how to wor
 
 ### What you need
 
-- The app running locally (see [Development setup](#development-setup) below) or deployed somewhere you control.
+- The app running locally (see [Development setup](#development-setup) below) or deployed on Fly.io (see [DEPLOY.md](./DEPLOY.md)).
 - An **OpenRouteService / HeiGIT** API key configured on the server (routing and geocoding). Weather uses **Open-Meteo’s public API** (no key). Routing uses `api.heigit.org/openrouteservice`; place search uses HeiGIT **Photon** (`api.heigit.org/photon/v1`). The retired host `api.openrouteservice.org` is documented in [API_MIGRATION.md](./API_MIGRATION.md).
 
 ### Free tier and use
@@ -86,15 +86,22 @@ npm test
 
 Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping) and `client` (map color thresholds, polyline slicing). External APIs are not called in these tests.
 
-### Production build (client only)
+### Production build and Fly.io
 
-The root `build` script currently builds the **client** static assets:
+The root `build` script builds the **client** static assets into `client/dist`:
 
 ```bash
 npm run build
 ```
 
-Serving the Express app in production (static `client/dist`, HTTPS, env on the host) is left to your hosting choice.
+In production (`NODE_ENV=production`), Express serves `client/dist` and still handles `GET /health` and `POST /trip` on the same origin. Root `npm start` runs `node server/src/index.js`. Fly sets `PORT=8080` and `NODE_ENV=production`; set `ORS_API_KEY` with `fly secrets`, not in the image. Full steps: [DEPLOY.md](./DEPLOY.md).
+
+Local production check:
+
+```bash
+npm run build
+NODE_ENV=production PORT=8080 npm start
+```
 
 ---
 
@@ -130,7 +137,8 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 | [`client/`](../client/) | Vite + React + TypeScript + Tailwind + Zustand UI |
 | [`client/src/TripMap.tsx`](../client/src/TripMap.tsx) | MapLibre map, OpenFreeMap Liberty, pins, weather-colored segments |
 | [`client/src/sampleMapColor.ts`](../client/src/sampleMapColor.ts) | Pin/segment colors using the same alert bars as the server |
-| [`server/src/index.js`](../server/src/index.js) | Express app, routes, CORS, env |
+| [`server/src/index.js`](../server/src/index.js) | Express app, routes, CORS, env; in production also serves `client/dist` |
+| [`Dockerfile`](../Dockerfile) / [`fly.toml`](../fly.toml) | Fly.io image and one 256MB machine (see [DEPLOY.md](./DEPLOY.md)) |
 | [`server/src/buildTrip.js`](../server/src/buildTrip.js) | Orchestrates geocode → directions → sampling → Open-Meteo |
 | [`server/src/openRouteService.js`](../server/src/openRouteService.js) | HeiGIT Photon geocode + ORS driving GeoJSON |
 | [`docs/API_MIGRATION.md`](./API_MIGRATION.md) | Legacy ORS URLs, the 410 failure, and the current HeiGIT/Photon endpoints |
@@ -144,7 +152,7 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 
 ## Troubleshooting
 
-- **`503` missing ORS_API_KEY:** Create `.env` at the **repo root** (same level as `package.json`). The server loads `../../.env` relative to `server/src`, which resolves to that root file.
+- **`503` missing ORS_API_KEY:** Create `.env` at the **repo root** (same level as `package.json`). The server loads `../../.env` relative to `server/src`, which resolves to that root file. On Fly, use `fly secrets set ORS_API_KEY=…` ([DEPLOY.md](./DEPLOY.md)).
 - **CORS errors in the browser:** If you deploy with a strict `CORS_ORIGINS`, include the exact origin of your frontend (scheme + host + port).
 - **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough. HTTP **410** from `api.openrouteservice.org` means the retired host is still in use; this app calls `api.heigit.org`. See [API_MIGRATION.md](./API_MIGRATION.md).
 

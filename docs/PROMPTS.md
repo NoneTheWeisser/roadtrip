@@ -105,3 +105,11 @@ Added a **Recenter** button on the map that fits the camera back to the full rou
 > "stretch idea: right now we are showing mile markers, which is helpful, but I wonder if we could also lis like the nearest major town. like for example in we were on i94 in minnesota and near mile marker 90 we'd havee something like (ten miles from Alexandria, MN)"
 
 Captured in [docs/STRETCH.md](./STRETCH.md) Tier C: Photon reverse with `osm_tag=place:city` and `place:town`, skip villages, haversine miles to the town center, extra cached HeiGIT call per checkpoint. Live I-94 probe west of Alexandria returned Alexandria at 8.5 mi. Left unimplemented pending a later increment.
+
+---
+
+**Fly.io deploy prep (Documentation / Deploy)**
+
+> "I would like to map out a plan to deploy this app. to start out I'm just going to use git pages. I have been using these instrutions on previous apps when i deploy so I want to keep that the same."
+
+Made the app Fly-ready while keeping the usual `fly.toml` + `Dockerfile` + `fly launch --ha=false` flow. Express serves `client/dist` in production on the same origin as `POST /trip`; root `npm start` runs `server/src/index.js` and still honors `PORT`. Added a workspace-aware Dockerfile (Node 20.19+, `npm ci --include=dev`, always `npm run build`), 256MB `fly.toml`, and `.dockerignore` so `.env` never enters the image. Documented secrets (`ORS_API_KEY`), one-machine cost rules, and the command list in [docs/DEPLOY.md](./DEPLOY.md). The first host is Fly.io so Express can keep `ORS_API_KEY` on the server and serve the React UI.
