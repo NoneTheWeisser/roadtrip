@@ -77,14 +77,24 @@ function App() {
 
   return (
     <div className="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 p-6">
-      <header className="text-left">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Road trip weather
-        </h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-400">
-          Route via OpenRouteService, forecasts via Open-Meteo, map tiles via
-          OpenFreeMap (non-commercial use).
-        </p>
+      <header className="flex justify-center">
+        <div className="flex items-center gap-4">
+          <img
+            src="/roadtrip.svg"
+            alt=""
+            width={41}
+            height={48}
+            className="h-20 w-auto shrink-0 sm:h-24"
+          />
+          <h1 className="font-bold tracking-tight text-slate-900 dark:text-white">
+            <span className="block text-6xl leading-none sm:text-7xl">
+              Heimdall&apos;s
+            </span>
+            <span className="mt-1 block text-5xl leading-none sm:text-6xl">
+              Highway
+            </span>
+          </h1>
+        </div>
       </header>
 
       <form
@@ -109,7 +119,7 @@ function App() {
               type="button"
               onClick={useMyLocation}
               disabled={locating || loading}
-              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-950 dark:text-indigo-300 dark:hover:bg-slate-900"
+              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-accent shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-950 dark:text-accent-fg-dark dark:hover:bg-slate-900"
             >
               {locating ? 'Finding location…' : 'Use my location'}
             </button>
@@ -159,7 +169,7 @@ function App() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? 'Planning route…' : 'Plan trip & weather'}
         </button>
@@ -225,7 +235,7 @@ function App() {
                   aria-label={`Show ${s.nearPlace ?? 'checkpoint'} on the map`}
                   className={`cursor-pointer rounded-lg border p-3 ${
                     hoveredIndex === index || selectedIndex === index
-                      ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-500 dark:bg-indigo-950/40'
+                      ? 'border-accent-border bg-accent-muted dark:border-accent dark:bg-accent/30'
                       : 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50'
                   }`}
                 >

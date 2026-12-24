@@ -22,7 +22,7 @@ export const MAP_COLORS = {
   blue: '#0284c7',
   blueDeep: '#1e3a8a',
   snow: '#4f46e5',
-  start: '#4f46e5',
+  start: '#5b1a8e',
   end: '#0f766e',
 } as const
 

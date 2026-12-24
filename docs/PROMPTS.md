@@ -129,3 +129,51 @@ Made the app Fly-ready while keeping the usual `fly.toml` + `Dockerfile` + `fly 
 > "lets do it"
 
 Added a **Use my location** outline button beside the Start field. The browser Geolocation API reads coordinates; the client posts them to `POST /reverse-geocode`, which reverse-geocodes with HeiGIT Photon, simplifies to a city/state label, and caches by rounded lat/lon. Start stays editable. Permission, timeout, and lookup errors show under Start. Tests cover coordinate validation, cache hits, and client error copy; [docs/USAGE.md](./USAGE.md) documents the new endpoint.
+
+---
+
+**Favicon (UI)**
+
+> "I have a roadtrip.svg saved in the public folder"
+
+Pointed [`client/index.html`](../client/index.html) at `/roadtrip.svg`. Vite serves [`client/public/roadtrip.svg`](../client/public/roadtrip.svg) at the site root in dev and copies it into `client/dist` for production.
+
+---
+
+**Header logo (UI)**
+
+> "can we find a way to use this as a logo now for the app"
+
+Placed the same `/roadtrip.svg` pin in the [`App.tsx`](../client/src/App.tsx) header beside **Road trip weather**. The image is decorative (`alt=""`) because the heading already names the app.
+
+---
+
+**Logo accent color (UI)**
+
+> "lets use the logo color (5b1a8e) as an accent. button for sure"
+
+Added Tailwind theme token `--color-accent: #5b1a8e` in [`client/src/index.css`](../client/src/index.css). Primary and selected buttons use that fill; secondary buttons use it for label text. Matching chrome: selected checkpoint rows, hot-pin outline, and the start-pin color. Updated [`roadtrip.svg`](../client/public/roadtrip.svg) fill from `#5b2c89` to the same `#5b1a8e`. Snow/ice map encoding stays indigo so weather colors remain distinct from brand chrome.
+
+---
+
+**Heimdall's Highway (UI)**
+
+> "Heimdall's on first line, highway smaller then the pin next to it"
+
+Renamed the app header in [`App.tsx`](../client/src/App.tsx) to a stacked title: **Heimdall's** on the first line, **Highway** smaller underneath, with the existing pin beside the stack. Set the browser tab title in [`index.html`](../client/index.html) to **Heimdall's Highway**.
+
+---
+
+**Centered wordmark (UI)**
+
+> "we can strip any formatting that's already there if its getting in the way... I want this to read more as a logo with text centered on page, Heimdall much bigger, highway slight smaller, then logo to the right"
+
+Restyled the [`App.tsx`](../client/src/App.tsx) header as a centered lockup: large **Heimdall's**, **Highway** one step smaller, pin on the right. Dropped the previous left-aligned header sizing and the empty subtitle line.
+
+---
+
+**Pin on the left (UI)**
+
+> "lets put the logo to the left"
+
+Moved the header pin in [`App.tsx`](../client/src/App.tsx) to the left of the **Heimdall's Highway** wordmark. The lockup stays centered on the page.

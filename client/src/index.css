@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-accent: #5b1a8e;
+  --color-accent-hover: #7324b0;
+  --color-accent-muted: #f4eafb;
+  --color-accent-border: #c9a3e0;
+  --color-accent-fg-dark: #d8b4f0;
+}
+
 :root {
   color-scheme: light;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -42,7 +50,7 @@ body {
 
 .trip-pin.is-hot {
   transform: scale(1.45);
-  outline: 3px solid #4f46e5;
+  outline: 3px solid #5b1a8e;
   outline-offset: 1px;
   z-index: 2;
 }
