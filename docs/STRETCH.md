@@ -6,7 +6,7 @@ This doc captures **optional enhancements** beyond the current MVP thresholds (p
 
 ## Tier A — Same hourly request, more signal
 
-These use fields already requested and mapped in [`server/src/openMeteo.js`](../server/src/openMeteo.js): `rainMm`, `precipitationMm`, `snowfallCm`, `windSpeedMs`, `weatherCode`, etc.
+These use fields already requested and mapped in [`server/src/openMeteo.js`](../server/src/openMeteo.js): `rainMm`, `precipitationMm`, `snowfallCm`, `windSpeedMph`, `weatherCode`, etc.
 
 | Direction | Why it helps drivers | Implementation notes |
 |-----------|----------------------|----------------------|

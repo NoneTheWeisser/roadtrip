@@ -13,8 +13,8 @@ const BASE = 'https://api.open-meteo.com/v1/forecast'
  * @property {number|null} rainMm
  * @property {number|null} snowfallCm
  * @property {number|null} weatherCode WMO
- * @property {number|null} windSpeedMs
- * @property {number|null} windGustsMs
+ * @property {number|null} windSpeedMph
+ * @property {number|null} windGustsMph
  */
 
 /**
@@ -45,6 +45,8 @@ export async function fetchHourlyForInstant(
     ].join(','),
     forecast_days: '3',
     timezone: 'auto',
+    // Casual US display: mph. Open-Meteo defaults to km/h if this is omitted.
+    wind_speed_unit: 'mph',
   })
 
   const res = await fetchImpl(`${BASE}?${params}`)
@@ -92,7 +94,7 @@ export function mapOpenMeteoToHourlySlice(data, instant) {
     rainMm: hourly.rain?.[idx] ?? null,
     snowfallCm: hourly.snowfall?.[idx] ?? null,
     weatherCode: hourly.weathercode?.[idx] ?? null,
-    windSpeedMs: hourly.windspeed_10m?.[idx] ?? null,
-    windGustsMs: hourly.windgusts_10m?.[idx] ?? null,
+    windSpeedMph: hourly.windspeed_10m?.[idx] ?? null,
+    windGustsMph: hourly.windgusts_10m?.[idx] ?? null,
   }
 }

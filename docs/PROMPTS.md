@@ -41,3 +41,27 @@ Initialized git on `main`, added `origin` for [NoneTheWeisser/roadtrip](https://
 > "lets put it in it's own stretch.md doc"
 
 Added [docs/STRETCH.md](./STRETCH.md): phased stretch goals (Tier A–D) for richer alerts and forecast fields on top of Open-Meteo, with pointers to `alerts.js` / `openMeteo.js` and a suggested implementation order.
+
+---
+
+**HeiGIT API migration (Routing / Geocoding)**
+
+> "oh so should we update the code so we dont use the legacy api?"
+
+Moved routing and geocoding off retired hosts. Directions now call `https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson` (legacy `api.openrouteservice.org` returns HTTP 410). Geocoding uses HeiGIT **Photon** (`/photon/v1/api` and `/photon/v1/reverse`) because Pelias is deprecated (offline 2027-03-31). Photon properties are mapped to comma-separated labels so existing `simplifyPlaceLabel` still yields city/state. Same `ORS_API_KEY`. Mocked URL/mapping tests in `openRouteService.test.js`. Updated [docs/USAGE.md](./USAGE.md).
+
+---
+
+**HeiGIT migration notes (Documentation)**
+
+> "okay, make sure we are documenting what we had and what we are trying"
+
+Added [docs/API_MIGRATION.md](./API_MIGRATION.md): legacy `api.openrouteservice.org` endpoints and Pelias params, the Minneapolis–Duluth **410** failure, why Pelias-on-HeiGIT was not the target, current Photon + HeiGIT directions URLs, label-mapping decision, and the live trip check. Linked from [docs/USAGE.md](./USAGE.md). Noted the separate Open-Meteo km/h vs m/s alert mismatch as out of scope.
+
+---
+
+**Wind gusts in mph (Weather / UI)**
+
+> "yes please, any other measurement is basically useless for me as a casual"
+
+Open-Meteo requests now set `wind_speed_unit=mph`. Mapped fields are `windSpeedMph` / `windGustsMph`. Gust alerts fire at **31 mph** (same strength as the old 14 m/s bar) and the message reads “Wind gusts around N mph.” Updated alert/Open-Meteo tests, [docs/USAGE.md](./USAGE.md), and [docs/STRETCH.md](./STRETCH.md).

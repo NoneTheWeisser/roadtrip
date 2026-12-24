@@ -1,4 +1,45 @@
-const ORS_BASE = 'https://api.openrouteservice.org'
+// HeiGIT retired api.openrouteservice.org (HTTP 410 as of 2026-11-24).
+// Directions: https://api.heigit.org/openrouteservice/v2/...
+// Geocoding: Pelias is deprecated; Photon is the replacement
+// (https://api.heigit.org/photon/v1). Same ORS_API_KEY; free-tier quotas still apply.
+const HEIGIT_BASE = 'https://api.heigit.org'
+const PHOTON_BASE = `${HEIGIT_BASE}/photon/v1`
+const ORS_DIRECTIONS_URL = `${HEIGIT_BASE}/openrouteservice/v2/directions/driving-car/geojson`
+
+/**
+ * Build a comma-separated place label from Photon properties so existing
+ * simplifyPlaceLabel() still yields "City, State" for US results.
+ * @param {Record<string, unknown> | null | undefined} props
+ * @param {string} [fallback]
+ */
+export function photonPlaceLabel(props, fallback = '') {
+  if (!props || typeof props !== 'object') {
+    return fallback
+  }
+  const parts = []
+  const push = (value) => {
+    if (typeof value !== 'string') return
+    const trimmed = value.trim()
+    if (trimmed && !parts.includes(trimmed)) {
+      parts.push(trimmed)
+    }
+  }
+  // Prefer city/locality first so reverse hits look like Pelias labels
+  // ("Fergus Falls, Otter Tail County, Minnesota, United States").
+  const type = typeof props.type === 'string' ? props.type : ''
+  if (type === 'city' || type === 'locality') {
+    push(/** @type {string} */ (props.name))
+  } else {
+    push(/** @type {string} */ (props.city) || /** @type {string} */ (props.name))
+  }
+  push(/** @type {string} */ (props.county))
+  push(/** @type {string} */ (props.state))
+  push(/** @type {string} */ (props.country))
+  if (parts.length === 0) {
+    push(/** @type {string} */ (props.name))
+  }
+  return parts.join(', ') || fallback
+}
 
 /**
  * @param {string} apiKey
@@ -6,8 +47,8 @@ const ORS_BASE = 'https://api.openrouteservice.org'
  * @param {typeof fetch} [fetchImpl]
  */
 export async function geocodeSearch(apiKey, text, fetchImpl = globalThis.fetch) {
-  const q = new URLSearchParams({ text, size: '1' })
-  const res = await fetchImpl(`${ORS_BASE}/geocode/search?${q}`, {
+  const q = new URLSearchParams({ q: text, limit: '1', lang: 'en' })
+  const res = await fetchImpl(`${PHOTON_BASE}/api?${q}`, {
     headers: { Authorization: apiKey },
   })
   if (!res.ok) {
@@ -21,13 +62,12 @@ export async function geocodeSearch(apiKey, text, fetchImpl = globalThis.fetch) 
     throw new Error(`No geocode result for "${text}"`)
   }
   const [lon, lat] = feat.geometry.coordinates
-  const label =
-    feat.properties?.label || feat.properties?.name || text
+  const label = photonPlaceLabel(feat.properties, text)
   return { lon, lat, label }
 }
 
 /**
- * Reverse geocode a point (ORS quota: counts against your geocode allowance).
+ * Reverse geocode a point (counts against the HeiGIT geocode allowance).
  * @param {string} apiKey
  * @param {number} lon
  * @param {number} lat
@@ -36,11 +76,12 @@ export async function geocodeSearch(apiKey, text, fetchImpl = globalThis.fetch) 
  */
 export async function reverseGeocode(apiKey, lon, lat, fetchImpl = globalThis.fetch) {
   const q = new URLSearchParams({
-    'point.lon': String(lon),
-    'point.lat': String(lat),
-    size: '1',
+    lon: String(lon),
+    lat: String(lat),
+    limit: '1',
+    lang: 'en',
   })
-  const res = await fetchImpl(`${ORS_BASE}/geocode/reverse?${q}`, {
+  const res = await fetchImpl(`${PHOTON_BASE}/reverse?${q}`, {
     headers: { Authorization: apiKey },
   })
   if (!res.ok) {
@@ -50,10 +91,7 @@ export async function reverseGeocode(apiKey, lon, lat, fetchImpl = globalThis.fe
   /** @type {any} */
   const data = await res.json()
   const feat = data?.features?.[0]
-  const label =
-    feat?.properties?.label ||
-    feat?.properties?.name ||
-    ''
+  const label = photonPlaceLabel(feat?.properties, '')
   if (!label) {
     throw new Error('ORS reverse: no label')
   }
@@ -72,20 +110,17 @@ export async function directionsDrivingGeoJson(
   dest,
   fetchImpl = globalThis.fetch
 ) {
-  const res = await fetchImpl(
-    `${ORS_BASE}/v2/directions/driving-car/geojson`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: apiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        coordinates: [origin, dest],
-        units: 'm',
-      }),
-    }
-  )
+  const res = await fetchImpl(ORS_DIRECTIONS_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      coordinates: [origin, dest],
+      units: 'm',
+    }),
+  })
   if (!res.ok) {
     const body = await res.text()
     throw new Error(`ORS directions ${res.status}: ${body.slice(0, 300)}`)

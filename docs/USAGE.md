@@ -9,7 +9,7 @@ This document explains how to run and use the app in the browser, and how to wor
 ### What you need
 
 - The app running locally (see [Development setup](#development-setup) below) or deployed somewhere you control.
-- An **OpenRouteService** API key configured on the server (routing and geocoding). Weather uses **Open-Meteo’s public API** (no key).
+- An **OpenRouteService / HeiGIT** API key configured on the server (routing and geocoding). Weather uses **Open-Meteo’s public API** (no key). Routing uses `api.heigit.org/openrouteservice`; place search uses HeiGIT **Photon** (`api.heigit.org/photon/v1`). The retired host `api.openrouteservice.org` is documented in [API_MIGRATION.md](./API_MIGRATION.md).
 
 ### Free tier and use
 
@@ -24,7 +24,7 @@ This document explains how to run and use the app in the browser, and how to wor
 4. Choose **planned departure** with the date and time picker (your **device’s local timezone**). The client sends that instant to the server as ISO 8601 so each route checkpoint gets the right forecast hour.
 5. Set **sample every (minutes)** to control how often checkpoints are placed along the drive (for example 45 minutes). The server uses **drive time**, not distance, between checkpoints (see [`server/src/sampler.js`](../server/src/sampler.js)).
 6. Click **Plan trip & weather**. Wait for the route and forecast checkpoints to load.
-7. Read the **Route** summary (including the departure time you chose), then **Along the way**: each row is a checkpoint time, **human location context** (see below), and any **alerts** when simple thresholds are exceeded (precipitation probability, wind gusts, snow/ice–style weather codes).
+7. Read the **Route** summary (including the departure time you chose), then **Along the way**: each row is a checkpoint time, **human location context** (see below), and any **alerts** when simple thresholds are exceeded (precipitation probability, wind gusts in **mph**, snow/ice–style weather codes).
 
 ### Behaviour details
 
@@ -82,7 +82,7 @@ If you run the client alone, ensure the server is already running so proxied req
 npm test
 ```
 
-Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds). External APIs are not called in these tests.
+Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping). External APIs are not called in these tests.
 
 ### Production build (client only)
 
@@ -128,7 +128,8 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 | [`client/`](../client/) | Vite + React + TypeScript + Tailwind + Zustand UI |
 | [`server/src/index.js`](../server/src/index.js) | Express app, routes, CORS, env |
 | [`server/src/buildTrip.js`](../server/src/buildTrip.js) | Orchestrates geocode → directions → sampling → Open-Meteo |
-| [`server/src/openRouteService.js`](../server/src/openRouteService.js) | ORS geocode + driving GeoJSON |
+| [`server/src/openRouteService.js`](../server/src/openRouteService.js) | HeiGIT Photon geocode + ORS driving GeoJSON |
+| [`docs/API_MIGRATION.md`](./API_MIGRATION.md) | Legacy ORS URLs, the 410 failure, and the current HeiGIT/Photon endpoints |
 | [`server/src/openMeteo.js`](../server/src/openMeteo.js) | Open-Meteo hourly fetch + mapping |
 | [`server/src/sampler.js`](../server/src/sampler.js) | Time-based samples along polyline |
 | [`server/src/alerts.js`](../server/src/alerts.js) | Threshold rules for UI alerts |
@@ -141,6 +142,6 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 
 - **`503` missing ORS_API_KEY:** Create `.env` at the **repo root** (same level as `package.json`). The server loads `../../.env` relative to `server/src`, which resolves to that root file.
 - **CORS errors in the browser:** If you deploy with a strict `CORS_ORIGINS`, include the exact origin of your frontend (scheme + host + port).
-- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough.
+- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough. HTTP **410** from `api.openrouteservice.org` means the retired host is still in use; this app calls `api.heigit.org`. See [API_MIGRATION.md](./API_MIGRATION.md).
 
 When you change behaviour that affects routing, sampling, or forecasts, append a chronological entry to `docs/PROMPTS.md` per the project rule (Title, Quote, Summary).
