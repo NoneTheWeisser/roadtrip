@@ -97,6 +97,21 @@ app.post('/trip', async (req, res) => {
   }
 })
 
+// Production: serve the Vite build from the same origin as /trip and /health.
+// Fly sets NODE_ENV=production and PORT=8080. Local `npm run dev` keeps using Vite on 5173.
+if (process.env.NODE_ENV === 'production') {
+  const clientDist = path.join(__dirname, '../../client/dist')
+  app.use(express.static(clientDist))
+  app.get('*', (req, res, next) => {
+    if (req.path === '/health' || req.path === '/trip') {
+      return next()
+    }
+    res.sendFile(path.join(clientDist, 'index.html'), (err) => {
+      if (err) next(err)
+    })
+  })
+}
+
 app.listen(PORT, () => {
   console.log(`roadtrip server http://localhost:${PORT}`)
 })
