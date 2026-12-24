@@ -129,3 +129,11 @@ Made the app Fly-ready while keeping the usual `fly.toml` + `Dockerfile` + `fly 
 > "lets do it"
 
 Added a **Use my location** outline button beside the Start field. The browser Geolocation API reads coordinates; the client posts them to `POST /reverse-geocode`, which reverse-geocodes with HeiGIT Photon, simplifies to a city/state label, and caches by rounded lat/lon. Start stays editable. Permission, timeout, and lookup errors show under Start. Tests cover coordinate validation, cache hits, and client error copy; [docs/USAGE.md](./USAGE.md) documents the new endpoint.
+
+---
+
+**Restore favicon SVG on main (UI)**
+
+> "I only want to restore the favicon part of that. the rest I need to think about more"
+
+Copied [`client/public/roadtrip.svg`](../client/public/roadtrip.svg) from `newbrand` onto `main`. [`client/index.html`](../client/index.html) already pointed the tab icon at `/roadtrip.svg`; the file had stayed on `newbrand` after checkout. Left the rest of the `newbrand` rename and styling unchanged.
