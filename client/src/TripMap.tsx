@@ -137,7 +137,7 @@ function popupHtml(sample: TripSample) {
   </div>`
 }
 
-function fitTrip(map: Map, trip: TripResponse) {
+function fitTrip(map: Map, trip: TripResponse, duration = 0) {
   const bounds = new LngLatBounds()
   for (const coord of trip.route.coordinates) {
     bounds.extend([coord[0], coord[1]])
@@ -146,7 +146,7 @@ function fitTrip(map: Map, trip: TripResponse) {
     bounds.extend([sample.position.lon, sample.position.lat])
   }
   if (!bounds.isEmpty()) {
-    map.fitBounds(bounds, { padding: 48, maxZoom: 11, duration: 0 })
+    map.fitBounds(bounds, { padding: 48, maxZoom: 11, duration })
   }
 }
 
@@ -163,6 +163,12 @@ export function TripMap({
   const popupRef = useRef<Popup | null>(null)
   const [mode, setMode] = useState<MapColorMode>('alerts')
   const [mapError, setMapError] = useState<string | null>(null)
+
+  function recenterTrip() {
+    const map = mapRef.current
+    if (!map) return
+    fitTrip(map, trip, 550)
+  }
 
   useEffect(() => {
     const container = containerRef.current
@@ -318,10 +324,19 @@ export function TripMap({
           ))}
         </div>
       </div>
-      <div
-        ref={containerRef}
-        className="trip-map mt-3 h-[380px] w-full overflow-hidden rounded-lg"
-      />
+      <div className="relative mt-3">
+        <div
+          ref={containerRef}
+          className="trip-map h-[380px] w-full overflow-hidden rounded-lg"
+        />
+        <button
+          type="button"
+          onClick={recenterTrip}
+          className="absolute bottom-3 left-3 z-10 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm hover:bg-white dark:border-slate-600 dark:bg-slate-950/95 dark:text-slate-100 dark:hover:bg-slate-950"
+        >
+          Recenter
+        </button>
+      </div>
       {mapError ? (
         <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
           Map tiles could not load. Checkpoints below still list the forecast.

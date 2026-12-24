@@ -89,3 +89,11 @@ Clicking a map pin opens a slightly transparent rounded MapLibre popup with mile
 > "now if we click on along the way marker in the list can it navigate us back to the map?"
 
 Clicking an **Along the way** checkpoint scrolls the map into view, eases the camera to that pin, and opens the weather bubble. Hover still only highlights.
+
+---
+
+**Map recenter control (UI)**
+
+> "on the map, is it possible to add like a recenter button or something that will refocus us on our trip. in my testing it's easy to get away from my area"
+
+Added a **Recenter** button on the map that fits the camera back to the full route bounds (same padding and max zoom as the initial trip view).
