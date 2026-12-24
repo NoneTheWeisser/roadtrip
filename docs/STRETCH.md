@@ -36,6 +36,13 @@ Larger hourly payloads are usually acceptable if checkpoint fetches stay **cache
 - **Severity or grouping** — e.g. distinguish watch vs. warning, or group alerts (visibility, traction, wind, convection).
 - **Time context in copy** — Clarify that the alert applies to the **forecast hour nearest the checkpoint ETA** (and optionally how many minutes off that slot is).
 - **Along-route summary** — Highlight worst segment or max rain/snow between checkpoints using existing per-sample data only.
+- **Nearest major town + distance** — Checkpoint copy today uses reverse geocode at the pin, which on rural interstate stretches often returns a township or street (`Oak Township`, `Baker Road Southwest`). Drivers can place a stop more easily with a nearby town and miles, e.g. **about 9 mi from Alexandria, MN**.
+
+  **Decision:** count OSM **`place=town`** and **`place=city`** only. Skip villages and townships so a pin west of Alexandria labels Alexandria rather than Holmes City or Garfield.
+
+  **Implementation notes:** HeiGIT Photon reverse already supports this with the same `ORS_API_KEY`: `radius` (km), `limit`, and repeated `osm_tag=place:city` / `osm_tag=place:town`. Results include town coordinates, so miles are haversine from the checkpoint to the town center (straight-line, not driving miles). Cache by rounded lat/lon like today’s reverse geocode. This is one extra Photon call per uncached checkpoint and counts toward the HeiGIT free-tier quota. Keep existing **nearRoad** and **miles from start**; those miles are distance along the route from the origin, not interstate mileposts.
+
+  Live check (public Photon and HeiGIT, Dec 2026): I-94 west of Alexandria (`-95.55, 45.90`) → Alexandria **8.5 mi**.
 
 ### Map leftovers (after the first OpenFreeMap build)
 

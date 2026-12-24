@@ -97,3 +97,11 @@ Clicking an **Along the way** checkpoint scrolls the map into view, eases the ca
 > "on the map, is it possible to add like a recenter button or something that will refocus us on our trip. in my testing it's easy to get away from my area"
 
 Added a **Recenter** button on the map that fits the camera back to the full route bounds (same padding and max zoom as the initial trip view).
+
+---
+
+**Nearest major town stretch (Documentation)**
+
+> "stretch idea: right now we are showing mile markers, which is helpful, but I wonder if we could also lis like the nearest major town. like for example in we were on i94 in minnesota and near mile marker 90 we'd havee something like (ten miles from Alexandria, MN)"
+
+Captured in [docs/STRETCH.md](./STRETCH.md) Tier C: Photon reverse with `osm_tag=place:city` and `place:town`, skip villages, haversine miles to the town center, extra cached HeiGIT call per checkpoint. Live I-94 probe west of Alexandria returned Alexandria at 8.5 mi. Left unimplemented pending a later increment.
