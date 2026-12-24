@@ -58,8 +58,7 @@ Local `npm run dev` is unchanged: API on **3001**, Vite on **5173**.
 Edit line 5 of [`fly.toml`](../fly.toml). The name must be unique on Fly and becomes `https://your-app-name.fly.dev`.
 
 ```toml
-#TODO: Change this to your project name and github handle, like app = "nweisser-roadtrip"
-app = "nweisser-roadtrip"
+app = "nonetheweisser-roadtrip"
 ```
 
 Leave `primary_region = "ord"`, `PORT = "8080"`, and `memory_mb = 256` unless you have a reason to change them.
@@ -141,6 +140,7 @@ Check:
 - **`hasOrsKey: false` or trip `503`:** run `fly secrets list` and set `ORS_API_KEY` again, then `fly deploy` if the machine did not restart.
 - **Blank page / missing JS:** the Docker build must run `npm run build` so `client/dist` exists. Check `fly logs` for a missing `index.html`.
 - **Docker build fails on Vite / `tsc`:** the image must use Node 20.19+ and `npm ci --include=dev` so TypeScript and Vite install.
+- **`Cannot find module '@rolldown/binding-linux-x64-gnu'` or `lightningcss.linux-x64-gnu.node`:** the Mac lockfile omitted Linux native optional packages. The Dockerfile explicitly installs the linux/amd64 Rolldown, lightningcss, and Tailwind oxide binaries after `npm ci`.
 - **Two machines:** `fly scale count 1`.
 - **`fly launch` replaced the Dockerfile:** restore [`Dockerfile`](../Dockerfile) from git and deploy again.
 

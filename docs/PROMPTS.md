@@ -113,3 +113,11 @@ Captured in [docs/STRETCH.md](./STRETCH.md) Tier C: Photon reverse with `osm_tag
 > "I would like to map out a plan to deploy this app. to start out I'm just going to use git pages. I have been using these instrutions on previous apps when i deploy so I want to keep that the same."
 
 Made the app Fly-ready while keeping the usual `fly.toml` + `Dockerfile` + `fly launch --ha=false` flow. Express serves `client/dist` in production on the same origin as `POST /trip`; root `npm start` runs `server/src/index.js` and still honors `PORT`. Added a workspace-aware Dockerfile (Node 20.19+, `npm ci --include=dev`, always `npm run build`), 256MB `fly.toml`, and `.dockerignore` so `.env` never enters the image. Documented secrets (`ORS_API_KEY`), one-machine cost rules, and the command list in [docs/DEPLOY.md](./DEPLOY.md). The first host is Fly.io so Express can keep `ORS_API_KEY` on the server and serve the React UI.
+
+---
+
+**Fly Linux Rolldown build (Deploy)**
+
+> "okay, please help"
+
+`fly launch` for `nonetheweisser-roadtrip` failed at `npm run build` because Vite 8 / Rolldown could not find `@rolldown/binding-linux-x64-gnu`. The lockfile was generated on macOS and only recorded Darwin native optional packages (Rolldown, lightningcss, Tailwind oxide). The Dockerfile now explicitly installs the matching linux/amd64 binaries after `npm ci` and before the client build.

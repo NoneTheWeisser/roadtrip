@@ -32,6 +32,14 @@ RUN npm ci --include=dev
 # Copy application code
 COPY --link . .
 
+# The lockfile is generated on macOS, so npm ci only installs Darwin native
+# optional packages. A plain npm install stays "up to date" and skips the Linux
+# binaries. Install the linux/amd64 packages Vite and Tailwind need explicitly.
+RUN npm install --no-save --include=dev --include=optional -w client \
+      "@rolldown/binding-linux-x64-gnu@$(node -p "require('./client/node_modules/rolldown/package.json').version")" \
+      "lightningcss-linux-x64-gnu@$(node -p "require('./client/node_modules/lightningcss/package.json').version")" \
+      "@tailwindcss/oxide-linux-x64-gnu@$(node -p "require('./client/node_modules/@tailwindcss/oxide/package.json').version")"
+
 # Build the React client into client/dist
 RUN npm run build
 
