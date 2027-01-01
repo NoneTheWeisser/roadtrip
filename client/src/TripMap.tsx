@@ -315,7 +315,7 @@ export function TripMap({
               onClick={() => setMode(id)}
               className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                 mode === id
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-accent text-white'
                   : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-200'
               }`}
             >
@@ -332,7 +332,7 @@ export function TripMap({
         <button
           type="button"
           onClick={recenterTrip}
-          className="absolute bottom-3 left-3 z-10 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm hover:bg-white dark:border-slate-600 dark:bg-slate-950/95 dark:text-slate-100 dark:hover:bg-slate-950"
+          className="absolute bottom-3 left-3 z-10 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-xs font-medium text-accent shadow-sm hover:bg-white dark:border-slate-600 dark:bg-slate-950/95 dark:text-accent-fg-dark dark:hover:bg-slate-950"
         >
           Recenter
         </button>

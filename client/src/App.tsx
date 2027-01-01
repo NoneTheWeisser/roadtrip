@@ -4,6 +4,7 @@ import {
   readCurrentPosition,
   reverseGeocodeLabel,
 } from './currentLocation'
+import { Footer } from './Footer'
 import { formatEta, milesAlong } from './formatTrip'
 import { TripMap } from './TripMap'
 import { useTripStore } from './tripStore'
@@ -76,20 +77,30 @@ function App() {
   const hours = trip ? Math.round(trip.route.durationSeconds / 360) / 10 : null
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 p-6">
-      <header className="text-left">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Road trip weather
+    <div className="flex min-h-svh flex-col items-center p-4 sm:p-8">
+      <div className="flex w-full max-w-3xl flex-col gap-8 rounded-3xl bg-white p-6 shadow-2xl shadow-slate-900/20 sm:p-8">
+      <header className="flex flex-col items-center gap-4">
+        <h1 className="w-full max-w-sm">
+          <img
+            src="/logo-v2.svg"
+            alt="Heimdall's Highway"
+            width={778}
+            height={452}
+            className="h-auto w-full"
+          />
         </h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-400">
-          Route via OpenRouteService, forecasts via Open-Meteo, map tiles via
-          OpenFreeMap (non-commercial use).
+        <p className="w-full max-w-xl text-left text-base leading-relaxed text-slate-600 dark:text-slate-400">
+          Plan the drive, then peek down the road. Heimdall&apos;s Highway shows
+          your route and the weather you&apos;ll meet along the way, timed to
+          when you&apos;ll actually be there. It&apos;s named for Heimdall, the
+          old watchman who kept lookout and called out trouble before it
+          arrived.
         </p>
       </header>
 
       <form
         onSubmit={onSubmit}
-        className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60"
+        className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5"
       >
         <div className="flex flex-col gap-1 text-left text-sm font-medium text-slate-800 dark:text-slate-200">
           <label htmlFor="trip-origin">Start</label>
@@ -109,7 +120,7 @@ function App() {
               type="button"
               onClick={useMyLocation}
               disabled={locating || loading}
-              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-950 dark:text-indigo-300 dark:hover:bg-slate-900"
+              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-accent shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-950 dark:text-accent-fg-dark dark:hover:bg-slate-900"
             >
               {locating ? 'Finding location…' : 'Use my location'}
             </button>
@@ -159,7 +170,7 @@ function App() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? 'Planning route…' : 'Plan trip & weather'}
         </button>
@@ -225,7 +236,7 @@ function App() {
                   aria-label={`Show ${s.nearPlace ?? 'checkpoint'} on the map`}
                   className={`cursor-pointer rounded-lg border p-3 ${
                     hoveredIndex === index || selectedIndex === index
-                      ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-500 dark:bg-indigo-950/40'
+                      ? 'border-accent-border bg-accent-muted dark:border-accent dark:bg-accent/30'
                       : 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50'
                   }`}
                 >
@@ -285,6 +296,8 @@ function App() {
           </footer>
         </section>
       ) : null}
+      </div>
+      <Footer />
     </div>
   )
 }

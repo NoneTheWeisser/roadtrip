@@ -132,16 +132,96 @@ Added a **Use my location** outline button beside the Start field. The browser G
 
 ---
 
-**Restore favicon SVG on main (UI)**
+**Favicon (UI)**
 
-> "I only want to restore the favicon part of that. the rest I need to think about more"
+> "I have a roadtrip.svg saved in the public folder"
 
-Copied [`client/public/roadtrip.svg`](../client/public/roadtrip.svg) from `newbrand` onto `main`. [`client/index.html`](../client/index.html) already pointed the tab icon at `/roadtrip.svg`; the file had stayed on `newbrand` after checkout. Left the rest of the `newbrand` rename and styling unchanged.
+Pointed [`client/index.html`](../client/index.html) at `/roadtrip.svg`. Vite serves [`client/public/roadtrip.svg`](../client/public/roadtrip.svg) at the site root in dev and copies it into `client/dist` for production.
 
 ---
 
-**City, state geocode snap (Geocoding / Routing)**
+**Header logo (UI)**
 
-> "there seems to be a bug that crashes and gives a 404 error when you do a , state. for example sometimes when I put big sky, MT it doesnt work"
+> "can we find a way to use this as a logo now for the app"
 
-Photon ranked the Big Sky **locality** centroid first for `"big sky, MT"`. That point sits more than ORS’s default **350 m** from a road, so directions returned **HTTP 404** (`Could not find routable point`). `"big sky"` without the state ranked the town first and worked. [`geocodeSearch`](../server/src/openRouteService.js) now expands a trailing `MT`/`AB`-style abbreviation, fetches 8 Photon candidates, and prefers a same-name city/town in that region. Directions snap within **5 km**. Mocked tests cover town-over-locality, town-over-county, and street-address queries. Live check: **big sky, MT → Bozeman, MT**.
+Placed the same `/roadtrip.svg` pin in the [`App.tsx`](../client/src/App.tsx) header beside **Road trip weather**. The image is decorative (`alt=""`) because the heading already names the app.
+
+---
+
+**Logo accent color (UI)**
+
+> "lets use the logo color (5b1a8e) as an accent. button for sure"
+
+Added Tailwind theme token `--color-accent: #5b1a8e` in [`client/src/index.css`](../client/src/index.css). Primary and selected buttons use that fill; secondary buttons use it for label text. Matching chrome: selected checkpoint rows, hot-pin outline, and the start-pin color. Updated [`roadtrip.svg`](../client/public/roadtrip.svg) fill from `#5b2c89` to the same `#5b1a8e`. Snow/ice map encoding stays indigo so weather colors remain distinct from brand chrome.
+
+---
+
+**Heimdall's Highway (UI)**
+
+> "Heimdall's on first line, highway smaller then the pin next to it"
+
+Renamed the app header in [`App.tsx`](../client/src/App.tsx) to a stacked title: **Heimdall's** on the first line, **Highway** smaller underneath, with the existing pin beside the stack. Set the browser tab title in [`index.html`](../client/index.html) to **Heimdall's Highway**.
+
+---
+
+**Centered wordmark (UI)**
+
+> "we can strip any formatting that's already there if its getting in the way... I want this to read more as a logo with text centered on page, Heimdall much bigger, highway slight smaller, then logo to the right"
+
+Restyled the [`App.tsx`](../client/src/App.tsx) header as a centered lockup: large **Heimdall's**, **Highway** one step smaller, pin on the right. Dropped the previous left-aligned header sizing and the empty subtitle line.
+
+---
+
+**Pin on the left (UI)**
+
+> "lets put the logo to the left"
+
+Moved the header pin in [`App.tsx`](../client/src/App.tsx) to the left of the **Heimdall's Highway** wordmark. The lockup stays centered on the page.
+
+---
+
+**Header intro copy (UI)**
+
+> "lets do the shorter one. I will eventually design a new logo for this, right now I am in a car working on this and it's not easy to use Illustrator."
+
+Added a short intro under the **Heimdall's Highway** lockup in [`App.tsx`](../client/src/App.tsx): what the app does (route plus weather timed to when you arrive) and why it is named for Heimdall, the watchman who kept lookout. The existing pin stays in place until a new logo is designed.
+
+---
+
+**New wordmark and left-aligned header (UI)**
+
+> "I might want text aligned to the left not centered. lets see how the logo looks. I added logo.svg to this instead, client - public folder"
+
+Replaced the pin-plus-HTML title in [`App.tsx`](../client/src/App.tsx) with [`client/public/logo.svg`](../client/public/logo.svg), which already draws **Heimdall's Highway**. Left-aligned the header and intro paragraph. Restored the apostrophe fill in the SVG (it exported as `fill: none`). Favicon stays the pin.
+
+---
+
+**Centered header, left-aligned intro (UI)**
+
+> "sorry, center everything on the page. I want the text left aligned but centered on the pge"
+
+Centered the logo and intro block on the page in [`App.tsx`](../client/src/App.tsx). The intro paragraph stays left-aligned inside that centered column.
+
+---
+
+**Rainbow bridge wordmark sketch (UI)**
+
+> "lets see your version"
+
+Added [`client/public/logo-v2.svg`](../client/public/logo-v2.svg) and pointed the header in [`App.tsx`](../client/src/App.tsx) at it. The sketch keeps the purple **Heimdall's Highway** lockup, restores a real apostrophe, arches a six-band muted rainbow under the name, and stands a map pin on the crest. Type is outlined from Baskerville Bold and SignPainter so the mark does not depend on installed fonts. Original [`logo.svg`](../client/public/logo.svg) is unchanged.
+
+---
+
+**Rainbow page and floating panel (UI)**
+
+> "what if we went a little more simple with a logo like this and then we just do a rainbow background on the app, basically doing a fun rainbox style across the whole page, maybe even a gradient into the next colors. then have the main part in a white container floating over?"
+
+Put the simpler **Heimdall's Highway** mark with the smiley pin in the header. Painted a fixed rainbow gradient across the page in [`index.css`](../client/src/index.css), blending rose through gold, green, blue, and brand purple. Wrapped the app in a white rounded panel with a soft shadow in [`App.tsx`](../client/src/App.tsx). Dark-mode utilities stay off so the white panel keeps dark text.
+
+---
+
+**Design footer (UI)**
+
+> "i'd like to add a footer with my design name. this project is just for fun but what I have been doing is @nonetheweisser 2026 then under it the version"
+
+Added a page footer under the white panel in [`Footer.tsx`](../client/src/Footer.tsx): `@nonetheweisser 2026`, then version `1.0.0`. Bumped [`client/package.json`](../client/package.json) from `0.0.0` to `1.0.0`. The existing trip attribution footer stays on the results list. Updated [docs/USAGE.md](./USAGE.md).
