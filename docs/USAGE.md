@@ -20,7 +20,7 @@ This document explains how to run and use the app in the browser, and how to wor
 ### Typical flow
 
 1. Start the development servers (`npm run dev` from the repository root) so the **API** is on port **3001** and the **web UI** is on **5173** (Vite default).
-2. Open the URL Vite prints (usually `http://localhost:5173`).
+2. Open the URL Vite prints (usually `http://localhost:5173`). The page sits on a rainbow gradient. A white panel holds the **Heimdall's Highway** logo, a short left-aligned note that the app plans the drive and the weather along the way, named for the watchman who kept lookout, and the trip form. Under the panel, the footer shows `@nonetheweisser 2026` and version `1.0.0`.
 3. Enter a **start** and **destination** as plain text (city, address, or place name—same ideas as other map apps). Next to **Start**, **Use my location** asks the browser for permission, reverse-geocodes your coordinates, and fills the field with a city/state label you can still edit.
 4. Choose **planned departure** with the date and time picker (your **device’s local timezone**). The client sends that instant to the server as ISO 8601 so each route checkpoint gets the right forecast hour.
 5. Set **sample every (minutes)** to control how often checkpoints are placed along the drive (for example 45 minutes). The server uses **drive time**, not distance, between checkpoints (see [`server/src/sampler.js`](../server/src/sampler.js)).

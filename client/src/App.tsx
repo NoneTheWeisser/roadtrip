@@ -4,6 +4,7 @@ import {
   readCurrentPosition,
   reverseGeocodeLabel,
 } from './currentLocation'
+import { Footer } from './Footer'
 import { formatEta, milesAlong } from './formatTrip'
 import { TripMap } from './TripMap'
 import { useTripStore } from './tripStore'
@@ -76,30 +77,30 @@ function App() {
   const hours = trip ? Math.round(trip.route.durationSeconds / 360) / 10 : null
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 p-6">
-      <header className="flex justify-center">
-        <div className="flex items-center gap-4">
+    <div className="flex min-h-svh flex-col items-center p-4 sm:p-8">
+      <div className="flex w-full max-w-3xl flex-col gap-8 rounded-3xl bg-white p-6 shadow-2xl shadow-slate-900/20 sm:p-8">
+      <header className="flex flex-col items-center gap-4">
+        <h1 className="w-full max-w-sm">
           <img
-            src="/roadtrip.svg"
-            alt=""
-            width={41}
-            height={48}
-            className="h-20 w-auto shrink-0 sm:h-24"
+            src="/logo-v2.svg"
+            alt="Heimdall's Highway"
+            width={778}
+            height={452}
+            className="h-auto w-full"
           />
-          <h1 className="font-bold tracking-tight text-slate-900 dark:text-white">
-            <span className="block text-6xl leading-none sm:text-7xl">
-              Heimdall&apos;s
-            </span>
-            <span className="mt-1 block text-5xl leading-none sm:text-6xl">
-              Highway
-            </span>
-          </h1>
-        </div>
+        </h1>
+        <p className="w-full max-w-xl text-left text-base leading-relaxed text-slate-600 dark:text-slate-400">
+          Plan the drive, then peek down the road. Heimdall&apos;s Highway shows
+          your route and the weather you&apos;ll meet along the way, timed to
+          when you&apos;ll actually be there. It&apos;s named for Heimdall, the
+          old watchman who kept lookout and called out trouble before it
+          arrived.
+        </p>
       </header>
 
       <form
         onSubmit={onSubmit}
-        className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900/60"
+        className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5"
       >
         <div className="flex flex-col gap-1 text-left text-sm font-medium text-slate-800 dark:text-slate-200">
           <label htmlFor="trip-origin">Start</label>
@@ -295,6 +296,8 @@ function App() {
           </footer>
         </section>
       ) : null}
+      </div>
+      <Footer />
     </div>
   )
 }
