@@ -85,7 +85,7 @@ If you run the client alone, ensure the server is already running so proxied req
 npm test
 ```
 
-Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping, current-location reverse lookup) and `client` (map color thresholds, polyline slicing, location error copy and reverse-geocode fetch). External APIs are not called in these tests.
+Runs **Vitest** in `server` (sampler, Open-Meteo mapping, alert thresholds, HeiGIT/Photon URL mapping, city/state geocode candidate picking, current-location reverse lookup) and `client` (map color thresholds, polyline slicing, location error copy and reverse-geocode fetch). External APIs are not called in these tests.
 
 ### Production build and Fly.io
 
@@ -167,6 +167,6 @@ Returns JSON such as `{ "ok": true, "hasOrsKey": true }` so you can verify the p
 
 - **`503` missing ORS_API_KEY:** Create `.env` at the **repo root** (same level as `package.json`). The server loads `../../.env` relative to `server/src`, which resolves to that root file. On Fly, use `fly secrets set ORS_API_KEY=…` ([DEPLOY.md](./DEPLOY.md)).
 - **CORS errors in the browser:** If you deploy with a strict `CORS_ORIGINS`, include the exact origin of your frontend (scheme + host + port).
-- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough. HTTP **410** from `api.openrouteservice.org` means the retired host is still in use; this app calls `api.heigit.org`. See [API_MIGRATION.md](./API_MIGRATION.md).
+- **Geocode or directions failures:** Check the error message body; verify the ORS key quota and that place names are specific enough. HTTP **410** from `api.openrouteservice.org` means the retired host is still in use; this app calls `api.heigit.org`. See [API_MIGRATION.md](./API_MIGRATION.md). Queries like `big sky, MT` expand the state abbreviation, then pick a same-name town/city from several Photon hits so routing starts on a road rather than a locality centroid.
 
 When you change behaviour that affects routing, sampling, or forecasts, append a chronological entry to `docs/PROMPTS.md` per the project rule (Title, Quote, Summary).
